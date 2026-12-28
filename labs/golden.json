@@ -1,0 +1,14 @@
+[
+ {"q": "What does error E-471 mean?", "need": ["errors#2"], "kind": "exact code"},
+ {"q": "E-417", "need": ["errors#1"], "kind": "exact code"},
+ {"q": "How much is the service charge now?", "need": ["fees#1"], "kind": "old vs new"},
+ {"q": "What happens if I settle my bill too late?", "need": ["fees#2"], "kind": "paraphrase"},
+ {"q": "Can I bring my puppy to live with me?", "need": ["pets#1"], "kind": "paraphrase"},
+ {"q": "My flat is boiling in August, how fast will someone come?", "need": ["repairs#1"], "kind": "paraphrase"},
+ {"q": "I want to break my rental agreement before it finishes", "need": ["leave#1"], "kind": "paraphrase"},
+ {"q": "When can I go for a swim?", "need": ["pool#1"], "kind": "paraphrase"},
+ {"q": "How early must I reserve the lift for my sofa?", "need": ["moving#1"], "kind": "paraphrase"},
+ {"q": "Which office does the boss of Lina Haddad work from?", "need": ["people#1", "people#2"], "kind": "two hops"},
+ {"q": "Who approves a refund of AED 9,000?", "need": ["people#2"], "kind": "keyword"},
+ {"q": "What papers do I need to register a cat?", "need": ["pets#2"], "kind": "keyword"}
+]

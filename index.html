@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RAG, step by step</title>
+<meta name="claude:search" content="An interactive course on retrieval-augmented generation (RAG). Eight short lessons walk through animated system diagrams one step at a time, with a hands-on lab, incident exercises, a growth blueprint and a cheatsheet for choosing a RAG type. Warm paper look with isometric blocks and moving dots.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#l1-1">RAG <b>step by step</b></a>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <button class="btn" id="theme" type="button">Dark</button>
+</header>
+<main id="app"></main>
+<script src="assets/scene.js"></script>
+<script>const LESSONS = [], lesson = l => LESSONS.push(l);</script>
+<script src="lessons/0001-how-a-rag-answer-travels.js"></script>
+<script src="lessons/0002-chunks-and-index.js"></script>
+<script src="lessons/0003-hybrid-and-rerank.js"></script>
+<script src="lessons/0004-fixing-the-question.js"></script>
+<script src="lessons/0005-corrective-adaptive-agentic.js"></script>
+<script src="lessons/0006-graph-and-sql.js"></script>
+<script src="lessons/0007-test-and-evaluate.js"></script>
+<script src="lessons/0008-running-in-production.js"></script>
+<script src="assets/results.js"></script>
+<script src="assets/extras.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
