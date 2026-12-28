@@ -87,11 +87,11 @@ function lab() {
   <h2>Measured on the author’s PC</h2><p style="color:var(--mute);margin-bottom:9px">12 questions, 16 public chunks, ${R.embed === 'rag-embed' ? 'nomic-embed-text-v1.5' : R.embed} for vectors, llama3.1:8b as reranker. A tiny set, so read it as a demonstration, not a benchmark.</p>
   <div class="card scroll"><table><tr><th>Method</th><th>Recall@${R.k}</th><th>MRR</th></tr>${m.map(([k, [r, q]]) => `<tr><td>${k}</td><td><span class="bar" style="width:${r * 110}px"></span>${r.toFixed(2)}</td><td><span class="bar" style="width:${q * 110}px"></span>${q.toFixed(2)}</td></tr>`).join('')}</table></div>
   <h2><label for="lq" style="font-size:inherit">Look at one question</label></h2><select id="lq" class="btn" style="max-width:100%">${R.rows.map((r, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(r.q)} (${r.kind})</option>`).join('')}</select>
-  <div class="card scroll" style="margin-top:10px"><table><tr><th>Rank</th>${m.map(([k]) => `<th>${k}</th>`).join('')}</tr>${[0, 1, 2].map(r => `<tr><td>${r + 1}</td>${m.map(([k]) => { const c = row.top[k][r]; return `<td class="${row.need.includes(c) ? 'y' : ''}">${c || '–'}</td>`; }).join('')}</tr>`).join('')}</table></div><p class="src">Green = a chunk the answer needs: ${row.need.join(' + ')}</p>
+  <div class="card scroll tight" style="margin-top:10px"><table><tr><th>Rank</th>${m.map(([k]) => `<th>${k}</th>`).join('')}</tr>${[0, 1, 2].map(r => `<tr><td>${r + 1}</td>${m.map(([k]) => { const c = row.top[k][r]; return `<td class="${row.need.includes(c) ? 'y' : ''}">${c || '–'}</td>`; }).join('')}</tr>`).join('')}</table></div><p class="src">Green = a chunk the answer needs: ${row.need.join(' + ')}</p>
   <h2>Your words, then the proof</h2><p style="color:var(--mute);margin-bottom:9px">Read this before Practice.</p><div class="card scroll"><table><tr><th>What you wrote</th><th>Lab step</th><th>What proved it</th></tr>${LABMAP.map(([n, st, p]) => `<tr><td>${mine(n)}</td><td>${st}</td><td>${p}</td></tr>`).join('')}</table></div></div>`;
 }
 
-const tbl = (h, rows) => `<div class="card scroll"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const tbl = (h, rows) => `<div class="card scroll cards"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${h[i]}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 function cheats() {
   const L = ([l, s]) => seeLink(l, s);
   app.innerHTML = `<div class="page"><h1>RAG on a page</h1><p>For when you know it but need it in front of you.</p>
@@ -105,7 +105,7 @@ function cheats() {
 
 function render() {
   const h = location.hash.slice(1) || (store.all.at || 'l1-1'), m = h.match(/^(l|p|blueprint-)(\d+)(?:-(\d+))?$/);
-  const changed = h !== shown; shown = h;
+  const changed = h !== shown, from = changed && shown; shown = h;
   const group = h[0] === 'l' && h !== 'lab' ? 0 : h === 'lab' ? 1 : h[0] === 'b' ? 3 : h === 'cheatsheet' ? 4 : m || h === 'practice' || h === 'pick' ? 2 : 0;
   $('#tabs').innerHTML = TABS.map(([r, t], i) => `<a href="#${i ? r : /^l\d/.test(store.all.at) ? store.all.at : r}" ${i === group ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   document.title = 'RAG, step by step';
@@ -115,6 +115,8 @@ function render() {
   else (({ lab, practice, pick: drill, cheatsheet: cheats })[h] || (() => learn(1, 1)))();
   syncMotion();
   if (changed && group) scrollTo(0, 0);
+  // on a phone the next diagram is above the button just tapped, so bring it back into view
+  if (PHONE.matches && from && from[0] === h[0]) $(/-1$/.test(h) ? '.stage' : '.rail')?.scrollIntoView();
   const cur = document.querySelector('.rail [aria-current]');
   if (cur) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.clientWidth / 2;
 }
@@ -134,7 +136,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.go) location.hash = d.go;
   else if (d.do) act[d.do](b);
-  else if (d.pick) { const n = shown.slice(1); tried[n] = +d.pick; if (INCIDENTS[n - 1].options[d.pick].right) store.set('i' + n, 1); render(); }
+  else if (d.pick) { const n = shown.slice(1); tried[n] = +d.pick; if (INCIDENTS[n - 1].options[d.pick].right) store.set('i' + n, 1); render(); if (PHONE.matches) $('.stage').scrollIntoView(); }
   else if (d.drill) { const [i, j] = d.drill.split(':'); picks[i] = +j; const y = scrollY; render(); scrollTo(0, y); }
 });
 document.addEventListener('input', e => {
@@ -155,4 +157,5 @@ const setTheme = t => { document.documentElement.dataset.theme = t; $('#theme').
 setTheme(store.all.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('theme', t); setTheme(t); };
 addEventListener('hashchange', render);
+PHONE.addEventListener('change', render);
 render();

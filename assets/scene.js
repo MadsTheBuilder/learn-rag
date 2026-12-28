@@ -39,6 +39,7 @@ function trim(p, r) {
 }
 
 function drawScene(nodes, step, before = '') {
+  if (PHONE.matches) return drawPhone(nodes, step, before);
   const show = step.show.split(' '), was = before.split(' '), B = step.badge || {};
   let lines = '', labels = '', dots = '';
   const kinds = new Set();
