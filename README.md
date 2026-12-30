@@ -9,6 +9,7 @@ Learn retrieval-augmented generation (RAG) from animated diagrams, one step at a
 - 8 short lessons, about 100 minutes: chunks, hybrid search, reranking, query rewriting, agentic RAG, GraphRAG and SQL, evaluation, production
 - A lab: a whole RAG pipeline in one Python file
 - Practice incidents, a growth blueprint and a cheatsheet
+- A design lab: drag parts onto a board, connect them, and check your own RAG system
 
 ## Run it on your computer
 

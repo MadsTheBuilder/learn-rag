@@ -1,15 +1,15 @@
 /* Practice, lab, blueprint and cheatsheet content */
 const N = {user:[90,245,'user','orange','User'],app:[320,245,'box','blue','App','your code'],index:[610,120,'db','teal','Index'],llm:[880,245,'box','purple','LLM'],bm:[610,365,'db','gold','BM25'],agent:[610,365,'box','pink','Agent','search loop'],sql:[610,365,'db','green','Database']};
-const wrongFlow = ['user>app||qx','app>index||qx','app>llm||xx'], okFlow = ['user>app||qa','app>index||qa','app>llm||dqa'];
+const wrongFlow = ['user>app||qx','app>index||qx','app>llm||xqx'], okFlow = ['user>app||qa','app>index||qa','app>llm||dqa'];
 const M3 = ['Right chunk found', 'Answer', 'Extra cost'];
 const bad = (t, why, x = {}) => ({t, why, ...x}), good = (t, why, x) => ({t, why, right: true, ...x});
 
 const INCIDENTS = [
 {title:'Right page, wrong number',tease:'The trace shows the correct chunk in the prompt. The answer is still wrong.',nodes:N,metrics:M3,see:[7,7],take:'Check the chunk first. If it was there, leave search alone.',
  b:'<p>Users get wrong fees. You open ten traces. In nine, the right chunk <strong>was in the prompt</strong>, along with 24 others.</p>',
- start:{show:'user app index llm',edges:['user>app||qx','app>index||qa','app>llm|question + 25 chunks|ddx'],badge:{llm:['misreads','bad']},m:[['9 of 10','ok'],['wrong','bad'],'–']},
+ start:{show:'user app index llm',edges:['user>app||qx','app>index||qa','app>llm|question + 25 chunks|dqx'],badge:{llm:['misreads','bad']},m:[['9 of 10','ok'],['wrong','bad'],'–']},
  options:[bad('Switch to a better embedding model','Search already finds the right chunk in 9 of 10. You would re-embed everything to fix the half that works.',{m:[['9 of 10','ok'],['wrong','bad'],['re-embed all','bad']]}),
- bad('Send 50 chunks to be on the safe side','More noise around the same fact. The model has even more to misread.',{edges:['user>app||qx','app>index||qa','app>llm|question + 50 chunks|dddx'],m:[['9 of 10','ok'],['worse','bad'],['2× tokens','bad']]}),
+ bad('Send 50 chunks to be on the safe side','More noise around the same fact. The model has even more to misread.',{edges:['user>app||qx','app>index||qa','app>llm|question + 50 chunks|ddqx'],m:[['9 of 10','ok'],['worse','bad'],['2× tokens','bad']]}),
  good('Send only the best 5 and require a citation','High recall with low faithfulness is a writing problem. Less noise and a forced source make the LLM stay with the evidence.',{edges:['user>app||qa','app>index||qa','app>llm|question + best 5|dqa'],badge:{llm:['cites fees#1','ok']},m:[['9 of 10','ok'],['correct','ok'],['fewer tokens','ok']]}),
  bad('Build a knowledge graph of all the fees','A large project that improves search. Search isn\'t broken.',{m:[['9 of 10','ok'],['wrong','bad'],['weeks','bad']]})]},
 {title:'The clause nobody can find',tease:'Lawyers type "clause 14.2(b)" and get clauses 14.1 and 15.2.',nodes:N,metrics:M3,see:[3,3],take:'Codes, names and numbers need exact word search.',
@@ -30,7 +30,7 @@ const INCIDENTS = [
  b:'<p>File A says LiftCo services the lifts. File B says Gulf Shield insures LiftCo. Each question about just one of them works.</p>',
  start:{show:'user app index llm',edges:wrongFlow,badge:{index:['finds LiftCo only','warn']},m:[['half','warn'],['not stated','bad'],'–']},
  options:[bad('Split the question into two at the start','Close. But the second search needs the name LiftCo, and nobody knows it until the first search returns.',{m:[['half','warn'],['not stated','bad'],['+1 call','warn']]}),
- good('Let an agent search, read, and search again','It finds LiftCo, then searches for LiftCo\'s insurer. Give it a limit on the number of searches.',{show:'user app index agent llm',edges:['user>app||qa','app>agent||qa','agent>index|LiftCo → insurer|qaqa','agent>llm|question + both facts|a'],badge:{agent:['max 6 searches','ok']},m:[['both','ok'],['Gulf Shield','ok'],['slower','warn']]}),
+ good('Let an agent search, read, and search again','It finds LiftCo, then searches for LiftCo\'s insurer. Give it a limit on the number of searches.',{show:'user app index agent llm',edges:['user>app||qa','app>agent||qa','agent>index|LiftCo → insurer|qaqa','agent>llm|question + both facts|dqa'],badge:{agent:['max 6 searches','ok']},m:[['both','ok'],['Gulf Shield','ok'],['slower','warn']]}),
  bad('Add a reranker behind the first search','It sorts the chunks search found. File B was never found, because nothing in the question mentions LiftCo.',{m:[['half','warn'],['not stated','bad'],['+200 ms','warn']]}),
  bad('Send the top 3 chunks instead of the top 10','Fewer chunks can\'t add a missing one.',{m:[['less','bad'],['not stated','bad'],['lower','ok']]})]},
 {title:'The better average',tease:'Recall went from 0.86 to 0.88. Dubai\'s Arabic-speaking users are furious.',nodes:{gold:[110,245,'docs','gold','Golden','set'],index:[380,245,'db','teal','New index'],test:[640,245,'box','green','Test','recall@3'],gate:[890,245,'box','blue','Release']},metrics:['English recall','Arabic recall','Average'],see:[7,8],take:'Look at the worst group before the average.',

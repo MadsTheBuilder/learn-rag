@@ -4,8 +4,8 @@ const store = {
   all: (() => { try { return JSON.parse(localStorage.ragCourse) || {}; } catch { return {}; } })(),
   set(k, v) { this.all[k] = v; try { localStorage.ragCourse = JSON.stringify(this.all); } catch { /* private window: keep in memory */ } }
 };
-const MODS = [['Foundations', '#d3ad72'], ['Build it', '#4a9e52'], ['Types of RAG', '#7d5fc4'], ['Prove it', '#e07b45'], ['Run it', '#2f7fc0']];
-const TABS = [['l1-1', 'Learn'], ['lab', 'Lab'], ['practice', 'Practice'], ['blueprint-1', 'Blueprint'], ['cheatsheet', 'Cheatsheet']];
+const MODS = [['Foundations', '#d3ad72'], ['Build it', '#4a9e52'], ['Types of RAG', '#7d5fc4'], ['Prove it', '#e07b45'], ['Run it', '#2f7fc0'], ['Design lab', '#c2527a']];
+const TABS = [['l1-1', 'Learn'], ['lab', 'Lab'], ['practice', 'Practice'], ['blueprint-1', 'Blueprint'], ['cheatsheet', 'Cheatsheet'], ['design', 'Design']];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let paused = REDUCED, shown = '';
 
@@ -19,7 +19,7 @@ const panel = p => !p ? '' : `<div class="panel"><h4>${p[0]}</h4>${p.slice(1).ma
 
 function sceneCard(nodes, step, names, before) {
   const s = drawScene(nodes, step, before);
-  return `<div class="scene"><div class="hud">${hud(names, step.m)}<span class="ctl"><button class="btn" data-do="replay" type="button">Replay</button><button class="btn" data-do="pause" type="button">${paused ? 'Play' : 'Pause'}</button></span></div>${panel(step.panel)}${s.svg}<div class="foot">${s.kinds.map(k => `<span><i style="background:${DOT[k]}"></i>${DOT_NAME[k]}</span>`).join('')}<span>Example numbers, unless a source is named</span></div></div>`;
+  return `<div class="scene"><div class="hud">${hud(names, step.m)}<span class="ctl"><button class="btn" data-do="replay" type="button">Replay</button><button class="btn" data-do="pause" type="button">${paused ? 'Play' : 'Pause'}</button></span></div>${panel(step.panel)}${s.svg}<div class="foot">${s.kinds.map(k => `<span><i style="background:${DOT[k]}"></i>${DOT_NAME[k]}</span>`).join('')}${s.two ? '<span>⟷ asks, then gets a reply</span>' : ''}<span>Example numbers, unless a source is named</span></div></div>`;
 }
 const syncMotion = () => document.querySelectorAll('.scene svg').forEach(s => paused ? s.pauseAnimations() : s.unpauseAnimations());
 
@@ -43,7 +43,7 @@ function learn(n, k) {
   const done = LESSONS.filter((_, i) => store.all['d' + (i + 1)]).length;
   const side = MODS.map(([m, c], mi) => {
     const ls = LESSONS.map((x, i) => [x, i + 1]).filter(([x]) => x.mod === mi);
-    return `<h3><i style="background:${c}"></i>${m}<small>${ls.filter(([, i]) => store.all['d' + i]).length}/${ls.length}</small></h3>` + ls.map(([x, i]) => `<a href="#l${i}-1" ${i === n ? 'aria-current="page"' : ''}>${store.all['d' + i] ? '✓' : i + '.'} <span>${x.title}</span></a>`).join('');
+    return `<h3><i style="background:${c}"></i>${m}${ls.length ? `<small>${ls.filter(([, i]) => store.all['d' + i]).length}/${ls.length}</small>` : ''}</h3>` + ls.map(([x, i]) => `<a href="#l${i}-1" ${i === n ? 'aria-current="page"' : ''}>${store.all['d' + i] ? '✓' : i + '.'} <span>${x.title}</span></a>`).join('') + (m === 'Design lab' ? '<a href="#design">+ <span>Design your own system</span></a>' : '');
   }).join('');
   const last = k === steps.length, next = last ? (n < LESSONS.length ? [`l${n + 1}-1`, LESSONS[n].title] : ['lab', 'Go to the lab']) : [`l${n}-${k + 1}`, 'Next: ' + steps[k].nav];
   const warm = k === 1 && l.warm ? `<details class="note warm"><summary><strong>Warm-up:</strong> ${l.warm[0]}</summary>${l.warm[1]}</details>` : '';
@@ -106,13 +106,13 @@ function cheats() {
 function render() {
   const h = location.hash.slice(1) || (store.all.at || 'l1-1'), m = h.match(/^(l|p|blueprint-)(\d+)(?:-(\d+))?$/);
   const changed = h !== shown, from = changed && shown; shown = h;
-  const group = h[0] === 'l' && h !== 'lab' ? 0 : h === 'lab' ? 1 : h[0] === 'b' ? 3 : h === 'cheatsheet' ? 4 : m || h === 'practice' || h === 'pick' ? 2 : 0;
+  const group = h[0] === 'l' && h !== 'lab' ? 0 : h === 'lab' ? 1 : h[0] === 'b' ? 3 : h === 'cheatsheet' ? 4 : h === 'design' ? 5 : m || h === 'practice' || h === 'pick' ? 2 : 0;
   $('#tabs').innerHTML = TABS.map(([r, t], i) => `<a href="#${i ? r : /^l\d/.test(store.all.at) ? store.all.at : r}" ${i === group ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   document.title = 'RAG, step by step';
   if (m && m[1] === 'l' && LESSONS[m[2] - 1]) { store.set('at', h); learn(+m[2], Math.max(1, +m[3] || 1)); }
   else if (m && m[1] === 'p' && INCIDENTS[m[2] - 1]) incident(+m[2]);
   else if (m && m[1] === 'blueprint-' && BLUEPRINT.steps[m[2] - 1]) blueprint(+m[2]);
-  else (({ lab, practice, pick: drill, cheatsheet: cheats })[h] || (() => learn(1, 1)))();
+  else (({ lab, practice, pick: drill, cheatsheet: cheats, design })[h] || (() => learn(1, 1)))();
   syncMotion();
   if (changed && group) scrollTo(0, 0);
   // on a phone the next diagram is above the button just tapped, so bring it back into view
